@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — Pre-Token Ledger</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-title">
+    <p class="eyebrow">Sealed snapshot &middot; as of <span id="asof">—</span> &middot; no token recorded means the record carries none, not that none exists</p>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">Pre-token protocols ranked by implied token value, with the odds a token ever
+    launches and a costed farm verdict for every row. Every number below comes from the
+    sealed snapshot or is labelled an estimate with its basis.</p>
+  </div>
+  <div class="badges">
+    <span class="badge"><b id="stat-rows">—</b> ranked</span>
+    <span class="badge"><b id="stat-watch">—</b> watchlist</span>
+    <span class="badge"><b id="stat-accounted">—</b> accounted for</span>
+    <span class="badge gold"><b id="stat-top">—</b> top implied</span>
+  </div>
+</header>
+
+<main>
+  <section id="board-view">
+    <section class="card strip-card">
+      <h2 class="card-label">Integrity strip — what this board claims, and what the snapshot proves</h2>
+      <ul id="strip" class="strip"></ul>
+    </section>
+
+    <section class="filters card">
+      <label>Chain
+        <select id="f-chain"><option value="">All chains</option></select>
+      </label>
+      <label>Category
+        <select id="f-cat"><option value="">All categories</option></select>
+      </label>
+      <label>Tier
+        <select id="f-adm">
+          <option value="">All tiers</option>
+          <option value="watchlist">Watchlist only</option>
+          <option value="strict">Strict below-floor</option>
+          <option value="extended">Extended (labelled)</option>
+        </select>
+      </label>
+      <label>Sort
+        <select id="f-sort">
+          <option value="rank">Rank (implied value ↓)</option>
+          <option value="implied_value_usd">Implied value ↓</option>
+          <option value="token_odds">Token odds ↓</option>
+          <option value="net_per_hour">Net per hour ↓</option>
+          <option value="tvl_usd">TVL ↓</option>
+          <option value="change_7d">7-day growth ↓</option>
+          <option value="age_days">Age ↓</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+      <label class="grow">Search
+        <input id="f-q" type="search" placeholder="Protocol name or slug…" autocomplete="off">
+      </label>
+      <button id="f-reset" type="button">Reset</button>
+      <span id="f-count" class="count"></span>
+    </section>
+
+    <section class="card board-card">
+      <table id="board">
+        <thead><tr>
+          <th class="num sortable" data-sort="rank">#</th>
+          <th class="sortable" data-sort="name">Protocol</th>
+          <th>Category</th>
+          <th class="num sortable" data-sort="tvl_usd">TVL</th>
+          <th class="num sortable" data-sort="change_7d">7d</th>
+          <th class="num sortable" data-sort="age_days">Age</th>
+          <th class="num sortable" data-sort="token_odds">Token odds <span class="est-tag">est.</span></th>
+          <th class="num sortable" data-sort="net_per_hour">Net / hr <span class="est-tag">est.</span></th>
+          <th class="num sortable" data-sort="implied_value_usd">Implied value</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="fine">Click a row for its farm plan, odds basis and costed verdict. Click a column
+      heading to sort. Ranks run 1–200 and implied values never rise as rank ascends; 61 of the
+      200 rows show a negative net-per-hour verdict — shown, not hidden.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label">All 758 protocols accounted for</h2>
+      <div class="cover-bar" id="cover-bar" aria-hidden="true">
+        <span class="seg seg-trades" id="seg-trades"></span><span class="seg seg-record" id="seg-record"></span><span class="seg seg-pretoken" id="seg-pretoken"></span>
+      </div>
+      <ul class="cover-legend" id="cover-legend"></ul>
+      <p class="cover-ranked" id="cover-ranked"></p>
+      <p class="fine" id="cover-leftover"></p>
+    </section>
+
+    <div class="duo">
+      <section class="card">
+        <h2 class="card-label">How the ranking works</h2>
+        <p><strong>Implied value = TVL &times; base multiple &times; growth &times; maturity.</strong>
+        <span id="method-line">The base multiple is a shrunk power law fitted to the 128 live-token
+        protocols in this snapshot: value grows sub-linearly with TVL, so giants are not overstated.</span></p>
+        <p class="fine">“Pre-token” means the protocol’s record carries no token (gecko_id and symbol
+        both null). Implied values are model estimates from TVL, not prices, and not financial advice.</p>
+      </section>
+
+      <section class="card">
+        <h2 class="card-label">Token odds — from the peers’ record</h2>
+        <p id="odds-method"></p>
+        <p class="fine" id="odds-caveat"></p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 class="card-label">Model validation — fitted and held-out tested twice, formula kept</h2>
+      <p id="fit-decision"></p>
+      <table class="fit-table">
+        <thead><tr><th>Held-out test</th><th class="num">Kept formula</th><th class="num">Full fitted OLS</th><th class="num">Closest challenger</th></tr></thead>
+        <tbody id="fit-rows"></tbody>
+      </table>
+      <p class="fine" id="fit-variants"></p>
+      <p class="fine" id="fit-design"></p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-label">Farm verdicts — what the costs are</h2>
+      <p id="farm-note"></p>
+      <p class="fine" id="farm-formula"></p>
+    </section>
+  </section>
+
+  <section id="detail-view" class="hidden">
+    <p><a href="#/" id="back">&larr; Back to the board</a></p>
+    <section class="card" id="detail"></section>
+  </section>
+</main>
+
+<footer>
+  <p>Token Launch Radar &middot; Pre-Token Ledger model &middot; Snapshot as of <span class="asof2">—</span>
+  &middot; Static page: no network calls, no external fonts, data read from data.js only.</p>
+  <p id="foot-coverage"></p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
